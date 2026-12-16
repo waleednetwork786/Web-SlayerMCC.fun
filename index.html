@@ -1650,27 +1650,42 @@
     let currentStoreCat = 'All';
     let editingStoreId = null;
     let isAdminUnlocked = false;
+    let memoryFallbackConfig = null;
 
     function loadConfig() {
+      const base = cloneDefaultConfig();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return cloneDefaultConfig();
-        const parsed = JSON.parse(raw);
-        const base = cloneDefaultConfig();
-        return {
-          ...base,
-          ...parsed,
-          icons: { ...base.icons, ...(parsed.icons || {}) },
-          voteLinks: Array.isArray(parsed.voteLinks) && parsed.voteLinks.length === 5
-            ? parsed.voteLinks
-            : base.voteLinks,
-          mcRules: Array.isArray(parsed.mcRules) && parsed.mcRules.length ? parsed.mcRules : base.mcRules,
-          dcRules: Array.isArray(parsed.dcRules) && parsed.dcRules.length ? parsed.dcRules : base.dcRules,
-          storeItems: Array.isArray(parsed.storeItems) ? parsed.storeItems : base.storeItems,
-          staff: Array.isArray(parsed.staff) ? parsed.staff : base.staff
-        };
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...base,
+            ...parsed,
+            icons: { ...base.icons, ...(parsed.icons || {}) },
+            voteLinks: Array.isArray(parsed.voteLinks) && parsed.voteLinks.length === 5
+              ? parsed.voteLinks
+              : base.voteLinks,
+            mcRules: Array.isArray(parsed.mcRules) && parsed.mcRules.length ? parsed.mcRules : base.mcRules,
+            dcRules: Array.isArray(parsed.dcRules) && parsed.dcRules.length ? parsed.dcRules : base.dcRules,
+            storeItems: Array.isArray(parsed.storeItems) ? parsed.storeItems : base.storeItems,
+            staff: Array.isArray(parsed.staff) ? parsed.staff : base.staff
+          };
+        }
+      } catch {}
+      if (memoryFallbackConfig) {
+        return JSON.parse(JSON.stringify(memoryFallbackConfig));
+      }
+      return base;
+    }
+
+    function saveConfigToStorage() {
+      try {
+        memoryFallbackConfig = JSON.parse(JSON.stringify(config));
+      } catch {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
       } catch {
-        return cloneDefaultConfig();
+        showToast('Saved for current session (storage restricted in preview)');
       }
     }
 
