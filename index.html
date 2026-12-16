@@ -1651,49 +1651,79 @@
     let editingStoreId = null;
     let isAdminUnlocked = false;
     let memoryFallbackConfig = null;
+    const WINDOW_NAME_PREFIX = 'SLAYERMCC_CFG:';
+
+    function readWindowNameConfig() {
+      try {
+        if (typeof window.name === 'string' && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+          return JSON.parse(window.name.slice(WINDOW_NAME_PREFIX.length));
+        }
+      } catch {}
+      return null;
+    }
+
+    function writeWindowNameConfig(jsonString) {
+      try {
+        window.name = WINDOW_NAME_PREFIX + jsonString;
+      } catch {}
+    }
+
+    function normalizeConfig(parsed) {
+      const base = cloneDefaultConfig();
+      if (!parsed || typeof parsed !== 'object') return base;
+      return {
+        ...base,
+        ...parsed,
+        icons: { ...base.icons, ...(parsed.icons || {}) },
+        voteLinks: Array.isArray(parsed.voteLinks) && parsed.voteLinks.length === 5
+          ? parsed.voteLinks
+          : base.voteLinks,
+        mcRules: Array.isArray(parsed.mcRules) && parsed.mcRules.length ? parsed.mcRules : base.mcRules,
+        dcRules: Array.isArray(parsed.dcRules) && parsed.dcRules.length ? parsed.dcRules : base.dcRules,
+        storeItems: Array.isArray(parsed.storeItems) ? parsed.storeItems : base.storeItems,
+        staff: Array.isArray(parsed.staff) ? parsed.staff : base.staff
+      };
+    }
 
     function loadConfig() {
-      const base = cloneDefaultConfig();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          return {
-            ...base,
-            ...parsed,
-            icons: { ...base.icons, ...(parsed.icons || {}) },
-            voteLinks: Array.isArray(parsed.voteLinks) && parsed.voteLinks.length === 5
-              ? parsed.voteLinks
-              : base.voteLinks,
-            mcRules: Array.isArray(parsed.mcRules) && parsed.mcRules.length ? parsed.mcRules : base.mcRules,
-            dcRules: Array.isArray(parsed.dcRules) && parsed.dcRules.length ? parsed.dcRules : base.dcRules,
-            storeItems: Array.isArray(parsed.storeItems) ? parsed.storeItems : base.storeItems,
-            staff: Array.isArray(parsed.staff) ? parsed.staff : base.staff
-          };
+          return normalizeConfig(JSON.parse(raw));
         }
       } catch {}
+      const fromWindowName = readWindowNameConfig();
+      if (fromWindowName) {
+        return normalizeConfig(fromWindowName);
+      }
       if (memoryFallbackConfig) {
-        return JSON.parse(JSON.stringify(memoryFallbackConfig));
+        return normalizeConfig(memoryFallbackConfig);
       }
-      return base;
+      return cloneDefaultConfig();
     }
 
     function saveConfigToStorage() {
+      const serialized = JSON.stringify(config);
       try {
-        memoryFallbackConfig = JSON.parse(JSON.stringify(config));
+        memoryFallbackConfig = JSON.parse(serialized);
       } catch {}
+      writeWindowNameConfig(serialized);
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+        localStorage.setItem(STORAGE_KEY, serialized);
       } catch {
-        showToast('Saved for current session (storage restricted in preview)');
+        showToast('Saved for reload & new tab (storage restricted)');
       }
     }
 
-    function saveConfigToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-      } catch {}
-    }
+    window.addEventListener('storage', function(event) {
+      if (event.key === STORAGE_KEY) {
+        config = loadConfig();
+        applyConfigToDOM();
+        if (isAdminUnlocked && document.getElementById('adminModal').classList.contains('open')) {
+          populateAdminInputs();
+        }
+      }
+    });
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -2267,7 +2297,14 @@
 
     function resetAllDefaults() {
       try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      try {
+        if (typeof window.name === 'string' && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+          window.name = '';
+        }
+      } catch {}
+      memoryFallbackConfig = null;
       config = cloneDefaultConfig();
+      saveConfigToStorage();
       applyConfigToDOM();
       populateAdminInputs();
       showToast('Reset to defaults');
