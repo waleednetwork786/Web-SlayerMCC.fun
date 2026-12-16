@@ -56,9 +56,18 @@
       background: rgba(10, 7, 18, 0.88);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border-soft);
-      padding: 14px 20px;
+      padding: 12px 20px;
       display: flex;
-      justify-content: center;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-spacer {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      justify-content: flex-start;
       align-items: center;
     }
 
@@ -67,6 +76,14 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 10px 24px;
+      align-items: center;
+    }
+
+    .nav-right {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      justify-content: flex-end;
       align-items: center;
     }
 
@@ -87,6 +104,40 @@
       color: #ffffff;
       background: rgba(124, 58, 237, 0.24);
       box-shadow: inset 0 -2px 0 var(--gold-accent);
+    }
+
+    .profile-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(124, 58, 237, 0.22);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fef08a;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .profile-nav-btn:hover {
+      background: rgba(124, 58, 237, 0.38);
+      border-color: var(--gold-accent);
+      color: #ffffff;
+    }
+
+    .profile-nav-head {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      object-fit: cover;
+      display: none;
+    }
+
+    .profile-nav-head.active {
+      display: block;
     }
 
     /* Hero */
@@ -299,7 +350,7 @@
 
     /* Main Container */
     .container {
-      max-width: 1120px;
+      max-width: 1220px;
       margin: 0 auto;
       padding: 40px 20px;
     }
@@ -416,11 +467,18 @@
       display: none;
     }
 
-    /* Rules View */
+    /* Rules View + Far-Left Public Chat */
+    .rules-outer-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
     .rules-layout {
       display: grid;
-      grid-template-columns: 250px 1fr;
-      gap: 24px;
+      grid-template-columns: 230px 1fr;
+      gap: 20px;
       align-items: start;
     }
 
@@ -868,6 +926,51 @@
       color: #ffffff;
     }
 
+    .online-players-box {
+      margin-top: 10px;
+      background: #140e24;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .online-players-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #86efac;
+      margin-bottom: 8px;
+    }
+
+    .online-players-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .online-player-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(124, 58, 237, 0.22);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      color: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .online-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+
     footer {
       background: #07050c;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
@@ -919,6 +1022,30 @@
       border-radius: 16px;
       padding: 24px;
       position: relative;
+    }
+
+    .modal-box.small-modal {
+      max-width: 440px;
+    }
+
+    .profile-head-preview {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: #0d0918;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .profile-head-preview img {
+      width: 72px;
+      height: 72px;
+      border-radius: 10px;
+      border: 2px solid var(--gold-accent);
+      object-fit: cover;
+      background: #17102b;
     }
 
     .modal-header {
@@ -1104,12 +1231,23 @@
 <body>
 
   <nav class="navbar" aria-label="Main Navigation">
+    <div class="nav-spacer">
+      <button id="publicChatNavBtn" class="profile-nav-btn" onclick="openPublicChatNewTab()">
+        <span>Public Chat</span>
+      </button>
+    </div>
     <div class="nav-links">
       <button class="nav-btn" data-view="rules" onclick="switchView('rules')">Rules</button>
       <button class="nav-btn" data-view="vote" onclick="switchView('vote')">Vote</button>
       <button class="nav-btn active" data-view="home" onclick="switchView('home')">Home</button>
       <button class="nav-btn" data-view="store" onclick="switchView('store')">Store</button>
       <button class="nav-btn" data-view="staff" onclick="switchView('staff')">Staff</button>
+    </div>
+    <div class="nav-right">
+      <button id="profileNavBtn" class="profile-nav-btn" onclick="openProfileModal()">
+        <img id="profileNavHead" class="profile-nav-head" alt="Player Head" />
+        <span id="profileNavLabel">Profile</span>
+      </button>
     </div>
   </nav>
 
@@ -1211,54 +1349,56 @@
       </div>
     </section>
 
-    <!-- RULES -->
+    <!-- RULES + FAR-LEFT PUBLIC CHAT -->
     <section id="view-rules" class="view-section">
-      <div class="rules-layout">
-        <aside class="rules-sidebar">
-          <div class="rules-sidebar-title">Rules</div>
-          <button class="rules-tab-btn active" data-ruletab="home" onclick="switchRulesTab('home')">HOME</button>
-          <button class="rules-tab-btn" data-ruletab="minecraft" onclick="switchRulesTab('minecraft')">MINECRAFT SERVER</button>
-          <button class="rules-tab-btn" data-ruletab="discord" onclick="switchRulesTab('discord')">DISCORD SERVER</button>
-        </aside>
+      <div class="rules-outer-layout">
+        <div class="rules-layout" style="grid-column: 1 / -1;">
+          <aside class="rules-sidebar">
+            <div class="rules-sidebar-title">Rules</div>
+            <button class="rules-tab-btn active" data-ruletab="home" onclick="switchRulesTab('home')">HOME</button>
+            <button class="rules-tab-btn" data-ruletab="minecraft" onclick="switchRulesTab('minecraft')">MINECRAFT SERVER</button>
+            <button class="rules-tab-btn" data-ruletab="discord" onclick="switchRulesTab('discord')">DISCORD SERVER</button>
+          </aside>
 
-        <div class="rules-content-box">
-          <div id="rules-home" class="rules-panel active">
-            <h2 class="rules-title">SlayerMCC Official Rules</h2>
-            <div class="rules-updated" id="rulesLastUpdated">Last updated: December 2026</div>
-            <p style="color:#e2e8f0; margin-bottom:14px;">
-              Welcome to the official rules page for <strong>SlayerMCC</strong>. Here you will find our network-wide guidelines and Discord server rules. Should you fail to abide by these rules, you may lose the ability to participate in our community. Please keep in mind at all times that members of our Staff team can issue disciplinary actions for offences not listed here, and that you are solely responsible for the security and integrity of your own account. If you wish to report a possible rule violation, please visit our Support server on Discord using the link below.
-            </p>
-            <p style="font-style:italic; color:#cbd5e1; margin-top:16px;">
-              We hope you enjoy a safe and comfortable experience on our server. Thank you!
-            </p>
-            <p style="font-weight:800; color:#ffffff; margin-top:6px;">
-              - SlayerMCC Management and Staff
-            </p>
-            <a class="support-cta-btn" id="rulesDiscordBtn" href="https://discord.gg/HZ9Upwm3b" target="_blank" rel="noopener noreferrer">
-              Click to join the SlayerMCC Support server on Discord.
-            </a>
-          </div>
+          <div class="rules-content-box">
+            <div id="rules-home" class="rules-panel active">
+              <h2 class="rules-title">SlayerMCC Official Rules</h2>
+              <div class="rules-updated" id="rulesLastUpdated">Last updated: December 2026</div>
+              <p style="color:#e2e8f0; margin-bottom:14px;">
+                Welcome to the official rules page for <strong>SlayerMCC</strong>. Here you will find our network-wide guidelines and Discord server rules. Should you fail to abide by these rules, you may lose the ability to participate in our community. Please keep in mind at all times that members of our Staff team can issue disciplinary actions for offences not listed here, and that you are solely responsible for the security and integrity of your own account. If you wish to report a possible rule violation, please visit our Support server on Discord using the link below.
+              </p>
+              <p style="font-style:italic; color:#cbd5e1; margin-top:16px;">
+                We hope you enjoy a safe and comfortable experience on our server. Thank you!
+              </p>
+              <p style="font-weight:800; color:#ffffff; margin-top:6px;">
+                - SlayerMCC Management and Staff
+              </p>
+              <a class="support-cta-btn" id="rulesDiscordBtn" href="https://discord.gg/HZ9Upwm3b" target="_blank" rel="noopener noreferrer">
+                Click to join the SlayerMCC Support server on Discord.
+              </a>
+            </div>
 
-          <div id="rules-minecraft" class="rules-panel">
-            <h2 class="rules-title">Minecraft Server Rules</h2>
-            <p style="font-weight:700; color:#f3e8ff; margin-top:18px;">
-              The following actions are not permitted on our server:
-            </p>
-            <ul class="rules-list" id="minecraftRulesList"></ul>
-            <p style="font-weight:700; color:#e2e8f0;">
-              Please also note that blocks may be unclaimed if the claim owner has not logged on in 30 days or more.
-            </p>
-          </div>
+            <div id="rules-minecraft" class="rules-panel">
+              <h2 class="rules-title">Minecraft Server Rules</h2>
+              <p style="font-weight:700; color:#f3e8ff; margin-top:18px;">
+                The following actions are not permitted on our server:
+              </p>
+              <ul class="rules-list" id="minecraftRulesList"></ul>
+              <p style="font-weight:700; color:#e2e8f0;">
+                Please also note that blocks may be unclaimed if the claim owner has not logged on in 30 days or more.
+              </p>
+            </div>
 
-          <div id="rules-discord" class="rules-panel">
-            <h2 class="rules-title">Discord Server Rules</h2>
-            <p style="font-weight:700; color:#f3e8ff; margin-top:18px;">
-              The following actions are not permitted on our Discord server:
-            </p>
-            <ul class="rules-list" id="discordRulesList"></ul>
-            <p style="font-weight:700; color:#e2e8f0;">
-              Generally, if it is not acceptable in-game, then it is not acceptable on Discord either.
-            </p>
+            <div id="rules-discord" class="rules-panel">
+              <h2 class="rules-title">Discord Server Rules</h2>
+              <p style="font-weight:700; color:#f3e8ff; margin-top:18px;">
+                The following actions are not permitted on our Discord server:
+              </p>
+              <ul class="rules-list" id="discordRulesList"></ul>
+              <p style="font-weight:700; color:#e2e8f0;">
+                Generally, if it is not acceptable in-game, then it is not acceptable on Discord either.
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -1343,6 +1483,13 @@
         <a id="footerDiscordLink" href="https://discord.gg/HZ9Upwm3b" target="_blank" rel="noopener noreferrer">Official Discord Server</a>
         <button onclick="switchView('staff')">Staff Team</button>
         <button onclick="openAdminModal()">Admin Control Panel</button>
+        <div class="online-players-box">
+          <div class="online-players-header">
+            <span>Player Online</span>
+            <span id="onlinePlayerCount">0 online</span>
+          </div>
+          <div id="onlinePlayersList" class="online-players-list"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -1352,6 +1499,41 @@
   </footer>
 
   <button class="admin-float-btn" onclick="openAdminModal()">Admin Panel</button>
+
+  <!-- Player Profile Head Modal -->
+  <div id="profileModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-box small-modal">
+      <div class="modal-header">
+        <h3 id="profileModalTitle" style="color:var(--gold-accent);">Player Profile</h3>
+        <button class="modal-close" onclick="closeProfileModal()" aria-label="Close">✕</button>
+      </div>
+
+      <div class="profile-head-preview">
+        <img id="modalProfileHeadImg" src="https://mc-heads.net/avatar/Steve/128" alt="Minecraft Head" onerror="this.src='https://mc-heads.net/avatar/Steve/128'" />
+        <div>
+          <div id="modalProfileUsername" style="font-size:1.1rem;font-weight:900;color:#ffffff;">Guest</div>
+          <div style="font-size:0.82rem;color:#d8b4fe;">Minecraft Head Preview</div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="profileMcUsernameInput">Enter Minecraft Username</label>
+        <input
+          id="profileMcUsernameInput"
+          class="field-input"
+          type="text"
+          placeholder="e.g. Notch or Steve"
+          oninput="previewProfileHead()"
+          onkeydown="if(event.key==='Enter') saveProfileUsername()"
+        />
+      </div>
+
+      <div class="admin-btn-row">
+        <button class="btn-gold" onclick="saveProfileUsername()">Save Username</button>
+        <button class="btn-purple" onclick="closeProfileModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Admin Modal -->
   <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
@@ -1538,7 +1720,10 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const STORAGE_KEY = 'slayermcc_site_config_v3';
+    const STORAGE_KEY = 'slayermcc_site_config_v4';
+    const PROFILE_KEY = 'slayermcc_profile_username_v1';
+    const PRESENCE_KEY = 'slayermcc_online_presence_v1';
+    const CHAT_KEY = 'slayermcc_public_chat_v1';
     const ADMIN_PASS = '@waleed2012';
 
     const DEFAULT_MC_RULES = [
@@ -1645,12 +1830,13 @@
       return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
     }
 
-    let config = loadConfig();
-    let cart = [];
-    let currentStoreCat = 'All';
-    let editingStoreId = null;
-    let isAdminUnlocked = false;
     let memoryFallbackConfig = null;
+    let memoryProfileUsername = '';
+    let memoryChatMessages = [
+      { author: 'Waleed', text: 'Welcome to SlayerMCC Public Chat!', time: 'Now' }
+    ];
+    const memoryPresenceMap = {};
+    const tabSessionId = 'tab_' + Math.random().toString(36).slice(2, 10);
     const WINDOW_NAME_PREFIX = 'SLAYERMCC_CFG:';
 
     function readWindowNameConfig() {
@@ -1715,6 +1901,348 @@
       }
     }
 
+    let config = loadConfig();
+    let cart = [];
+    let currentStoreCat = 'All';
+    let editingStoreId = null;
+    let isAdminUnlocked = false;
+
+    /* Profile & Player Head */
+    function loadProfileUsername() {
+      try {
+        const saved = localStorage.getItem(PROFILE_KEY);
+        if (saved && saved.trim()) return saved.trim();
+      } catch {}
+      return memoryProfileUsername || '';
+    }
+
+    function saveProfileUsernameToStorage(name) {
+      memoryProfileUsername = name;
+      try {
+        if (name) localStorage.setItem(PROFILE_KEY, name);
+        else localStorage.removeItem(PROFILE_KEY);
+      } catch {}
+    }
+
+    function getDisplayUsername() {
+      return loadProfileUsername() || 'Guest';
+    }
+
+    function renderProfileNavButton() {
+      const username = loadProfileUsername();
+      const labelEl = document.getElementById('profileNavLabel');
+      const headEl = document.getElementById('profileNavHead');
+      if (labelEl) {
+        labelEl.textContent = username || 'Profile';
+      }
+      if (headEl) {
+        if (username) {
+          headEl.src = `https://mc-heads.net/avatar/${encodeURIComponent(username)}/44`;
+          headEl.classList.add('active');
+        } else {
+          headEl.removeAttribute('src');
+          headEl.classList.remove('active');
+        }
+      }
+    }
+
+    function openProfileModal() {
+      const modal = document.getElementById('profileModal');
+      const input = document.getElementById('profileMcUsernameInput');
+      if (!modal || !input) return;
+      input.value = loadProfileUsername();
+      previewProfileHead();
+      modal.classList.add('open');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeProfileModal() {
+      const modal = document.getElementById('profileModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function previewProfileHead() {
+      const input = document.getElementById('profileMcUsernameInput');
+      const img = document.getElementById('modalProfileHeadImg');
+      const label = document.getElementById('modalProfileUsername');
+      const val = (input ? input.value.trim() : '') || 'Steve';
+      if (img) img.src = `https://mc-heads.net/avatar/${encodeURIComponent(val)}/128`;
+      if (label) label.textContent = (input && input.value.trim()) ? input.value.trim() : 'Guest';
+    }
+
+    function saveProfileUsername() {
+      const input = document.getElementById('profileMcUsernameInput');
+      const name = input ? input.value.trim() : '';
+      saveProfileUsernameToStorage(name);
+      renderProfileNavButton();
+      updateOnlinePresence();
+      const chatNameInput = document.getElementById('publicChatName');
+      if (chatNameInput && name) chatNameInput.value = name;
+      closeProfileModal();
+      showToast(name ? `Profile set: ${name}` : 'Profile reset');
+    }
+
+    /* Online Players in Community */
+    function readPresenceMap() {
+      const now = Date.now();
+      const active = {};
+      try {
+        const raw = localStorage.getItem(PRESENCE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          Object.entries(parsed).forEach(([id, entry]) => {
+            if (entry && now - entry.ts < 20000) active[id] = entry;
+          });
+        }
+      } catch {}
+      Object.entries(memoryPresenceMap).forEach(([id, entry]) => {
+        if (entry && now - entry.ts < 20000) active[id] = entry;
+      });
+      return active;
+    }
+
+    function updateOnlinePresence() {
+      const entry = { username: getDisplayUsername(), ts: Date.now() };
+      memoryPresenceMap[tabSessionId] = entry;
+      const map = readPresenceMap();
+      map[tabSessionId] = entry;
+      try {
+        localStorage.setItem(PRESENCE_KEY, JSON.stringify(map));
+      } catch {}
+      renderOnlinePlayers(map);
+    }
+
+    function renderOnlinePlayers(mapOverride) {
+      const listEl = document.getElementById('onlinePlayersList');
+      const countEl = document.getElementById('onlinePlayerCount');
+      if (!listEl || !countEl) return;
+      const map = mapOverride || readPresenceMap();
+      const users = Object.values(map).map(u => u.username || 'Guest');
+      countEl.textContent = `${users.length} online`;
+      listEl.innerHTML = users.map(u => `
+        <span class="online-player-chip">
+          <span class="online-dot"></span>
+          <span>${escapeHtml(u)}</span>
+        </span>
+      `).join('');
+    }
+
+    /* Public Chat on Rules Left Side */
+    function loadPublicChat() {
+      try {
+        const raw = localStorage.getItem(CHAT_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch {}
+      return memoryChatMessages;
+    }
+
+    function savePublicChat(msgs) {
+      memoryChatMessages = msgs.slice(-40);
+      try {
+        localStorage.setItem(CHAT_KEY, JSON.stringify(memoryChatMessages));
+      } catch {}
+    }
+
+    function openPublicChatNewTab() {
+      const chatHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SlayerMCC — Public Chat</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, Segoe UI, system-ui, sans-serif;
+      background: #09070f;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+    }
+    .chat-shell {
+      width: 100%;
+      max-width: 720px;
+      background: #120d1f;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+    }
+    .chat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.25);
+    }
+    .chat-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #facc15;
+    }
+    .live-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .msg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 320px;
+      max-height: 55vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .msg-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .msg-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 4px;
+    }
+    .msg-author { font-weight: 800; color: #e9d5ff; }
+    .msg-time { color: #cbd5e1; font-size: 0.75rem; }
+    .msg-body { font-size: 0.94rem; color: #f8fafc; word-break: break-word; }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(168, 85, 247, 0.25);
+    }
+    .row { display: flex; gap: 8px; }
+    input {
+      background: #0b0814;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      color: #ffffff;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      width: 100%;
+    }
+    button {
+      background: linear-gradient(135deg, #fde047, #eab308);
+      color: #171204;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 18px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-shell">
+    <div class="chat-top">
+      <div class="chat-title">SlayerMCC Public Chat</div>
+      <span class="live-pill">LIVE</span>
+    </div>
+    <div id="msgs" class="msg-list"></div>
+    <form id="chatForm">
+      <input id="authorInput" type="text" placeholder="Your username..." maxlength="24" />
+      <div class="row">
+        <input id="textInput" type="text" placeholder="Type a message..." maxlength="200" required />
+        <button type="submit">Send</button>
+      </div>
+    </form>
+  </div>
+  <script>
+    const CHAT_KEY = ${JSON.stringify(CHAT_KEY)};
+    const PROFILE_KEY = ${JSON.stringify(PROFILE_KEY)};
+    const fallback = [{ author: 'Waleed', text: 'Welcome to SlayerMCC Public Chat!', time: 'Now' }];
+
+    function readMsgs() {
+      try {
+        const raw = localStorage.getItem(CHAT_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch {}
+      return fallback;
+    }
+
+    function writeMsgs(list) {
+      try { localStorage.setItem(CHAT_KEY, JSON.stringify(list.slice(-40))); } catch {}
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function render() {
+      const box = document.getElementById('msgs');
+      const list = readMsgs();
+      box.innerHTML = list.map(m => \`
+        <div class="msg-card">
+          <div class="msg-meta">
+            <span class="msg-author">\${esc(m.author || 'Guest')}</span>
+            <span class="msg-time">\${esc(m.time || '')}</span>
+          </div>
+          <div class="msg-body">\${esc(m.text || '')}</div>
+        </div>
+      \`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const authorEl = document.getElementById('authorInput');
+      const textEl = document.getElementById('textInput');
+      const text = textEl.value.trim();
+      if (!text) return;
+      const author = authorEl.value.trim() || 'Guest';
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const list = readMsgs();
+      list.push({ author, text, time });
+      writeMsgs(list);
+      render();
+      textEl.value = '';
+    });
+
+    try {
+      const savedProfile = localStorage.getItem(PROFILE_KEY);
+      if (savedProfile) document.getElementById('authorInput').value = savedProfile;
+    } catch {}
+
+    window.addEventListener('storage', function(e) {
+      if (e.key === CHAT_KEY) render();
+    });
+
+    render();
+  <\/script>
+</body>
+</html>`;
+
+      const blob = new Blob([chatHtml], { type: 'text/html' });
+      const blobUrl = URL.createObjectURL(blob);
+      const win = window.open(blobUrl, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        showToast('Allow pop-ups to open Public Chat in a new tab.');
+      }
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+    }
+
     window.addEventListener('storage', function(event) {
       if (event.key === STORAGE_KEY) {
         config = loadConfig();
@@ -1722,6 +2250,12 @@
         if (isAdminUnlocked && document.getElementById('adminModal').classList.contains('open')) {
           populateAdminInputs();
         }
+      } else if (event.key === PRESENCE_KEY) {
+        renderOnlinePlayers();
+      } else if (event.key === CHAT_KEY) {
+        renderPublicChat();
+      } else if (event.key === PROFILE_KEY) {
+        renderProfileNavButton();
       }
     });
 
@@ -1741,6 +2275,7 @@
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.view === viewName);
       });
+      if (viewName === 'rules') renderPublicChat();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2014,6 +2549,7 @@
       renderStoreItems();
       renderCart();
       renderStaff();
+      renderProfileNavButton();
     }
 
     /* Admin Modal & Session */
@@ -2397,6 +2933,16 @@
     })();
 
     applyConfigToDOM();
+    updateOnlinePresence();
+    setInterval(updateOnlinePresence, 5000);
+    window.addEventListener('beforeunload', function() {
+      delete memoryPresenceMap[tabSessionId];
+      try {
+        const map = readPresenceMap();
+        delete map[tabSessionId];
+        localStorage.setItem(PRESENCE_KEY, JSON.stringify(map));
+      } catch {}
+    });
   </script>
 </body>
 </html>
