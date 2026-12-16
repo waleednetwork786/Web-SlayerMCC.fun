@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SlayerMCC — Minecraft Server</title>
+  <style>
+    :root {
+      --bg-dark: #09070f;
+      --bg-panel: #120d1f;
+      --purple-main: #7c3aed;
+      --purple-glow: #a855f7;
+      --gold-accent: #facc15;
+      --green-allowed: #22c55e;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border-soft: rgba(168, 85, 247, 0.25);
+      --logo-scale: 1;
+      --bob-speed: 3.4s;
+      --portal-card-start: #6d28d9;
+      --portal-card-end: #4c1d95;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+    }
+
+    /* Sticky Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: rgba(10, 7, 18, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 24px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      color: #ffffff;
+      background: rgba(124, 58, 237, 0.24);
+      box-shadow: inset 0 -2px 0 var(--gold-accent);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 46px 20px 60px;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    #castleCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: block;
+    }
+
+    .hero-custom-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      display: none;
+      opacity: 0.48;
+    }
+
+    .hero-custom-bg.active {
+      display: block;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(16, 8, 34, 0.35) 0%, rgba(9, 7, 15, 0.84) 100%);
+      z-index: 2;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .hero-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ip-card {
+      background: linear-gradient(135deg, #fde047, #eab308);
+      color: #171204;
+      border: 2px solid #fef08a;
+      border-radius: 14px;
+      padding: 14px 22px;
+      min-width: 230px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(234, 179, 8, 0.32);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .ip-card:hover {
+      transform: translateY(-3px) scale(1.02);
+    }
+
+    .ip-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .ip-value {
+      font-size: 1.18rem;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .ip-hint {
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: #291e03;
+    }
+
+    .discord-card {
+      background: rgba(25, 18, 43, 0.92);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      border-radius: 14px;
+      padding: 14px 22px;
+      min-width: 230px;
+      text-align: center;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .discord-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold-accent);
+    }
+
+    .discord-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .discord-sub {
+      font-size: 0.82rem;
+      color: #d8b4fe;
+      margin-top: 2px;
+    }
+
+    /* Unified Bobbing Crowned S + 3D MC Emblem */
+    .emblem-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform: scale(var(--logo-scale));
+      animation: logoBob var(--bob-speed) ease-in-out infinite;
+      user-select: none;
+    }
+
+    @keyframes logoBob {
+      0%, 100% {
+        transform: translateY(0px) scale(var(--logo-scale));
+      }
+      50% {
+        transform: translateY(-10px) scale(var(--logo-scale));
+      }
+    }
+
+    .crown-s-box {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: -14px;
+      z-index: 2;
+    }
+
+    .crown-svg {
+      width: 68px;
+      height: 36px;
+      filter: drop-shadow(0 4px 10px rgba(250, 204, 21, 0.55));
+      margin-bottom: -8px;
+    }
+
+    .s-letter {
+      font-size: 4.4rem;
+      line-height: 0.92;
+      font-weight: 950;
+      background: linear-gradient(180deg, #e9d5ff 0%, #a855f7 48%, #581c87 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 14px rgba(124, 58, 237, 0.75));
+      letter-spacing: -2px;
+    }
+
+    .mc-3d-badge {
+      background: linear-gradient(145deg, #2e1065, #180c33);
+      border: 2px solid var(--gold-accent);
+      border-radius: 14px;
+      padding: 6px 18px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--gold-accent);
+      box-shadow: 0 5px 0 #854d0e, 0 12px 24px rgba(0, 0, 0, 0.6);
+      transform: perspective(360px) rotateX(8deg);
+    }
+
+    .custom-logo-img {
+      max-width: 240px;
+      max-height: 180px;
+      object-fit: contain;
+      display: none;
+      filter: drop-shadow(0 8px 20px rgba(124, 58, 237, 0.5));
+    }
+
+    .custom-logo-img.active {
+      display: block;
+    }
+
+    .hero-server-name {
+      margin-top: 14px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #f3e8ff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-heading {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .section-heading h2 {
+      font-size: 1.85rem;
+      font-weight: 850;
+      color: #ffffff;
+    }
+
+    .section-heading p {
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-size: 0.96rem;
+    }
+
+    /* 2x2 Purple Portal Cards */
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .portal-card {
+      background: linear-gradient(120deg, var(--portal-card-start), var(--portal-card-end));
+      border: 1px solid rgba(216, 180, 254, 0.35);
+      border-radius: 16px;
+      padding: 20px 24px;
+      min-height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: 0 10px 24px rgba(76, 29, 149, 0.35);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .portal-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold-accent);
+    }
+
+    .portal-card-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+
+    .portal-card-sub {
+      font-size: 0.92rem;
+      color: #f3e8ff;
+      margin-top: 4px;
+    }
+
+    .icon-slot {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      background: rgba(12, 8, 24, 0.38);
+      border: 1px dashed rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .icon-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+
+    .icon-slot.has-icon img {
+      display: block;
+    }
+
+    .icon-slot-placeholder {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.72);
+      text-align: center;
+      padding: 4px;
+      line-height: 1.2;
+    }
+
+    .icon-slot.has-icon .icon-slot-placeholder {
+      display: none;
+    }
+
+    /* Rules View */
+    .rules-layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .rules-sidebar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px;
+      position: sticky;
+      top: 76px;
+    }
+
+    .rules-sidebar-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--gold-accent);
+      padding: 6px 10px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 8px;
+    }
+
+    .rules-tab-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      border-left: 3px solid transparent;
+      color: var(--text-muted);
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: left;
+      border-radius: 0 10px 10px 0;
+      cursor: pointer;
+    }
+
+    .rules-tab-btn.active {
+      background: rgba(124, 58, 237, 0.25);
+      border-left-color: var(--gold-accent);
+      color: #ffffff;
+    }
+
+    .rules-content-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 28px;
+    }
+
+    .rules-panel {
+      display: none;
+    }
+
+    .rules-panel.active {
+      display: block;
+    }
+
+    .rules-title {
+      font-size: 1.9rem;
+      font-weight: 900;
+      text-align: center;
+      color: #ffffff;
+    }
+
+    .rules-updated {
+      text-align: center;
+      font-style: italic;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 20px;
+    }
+
+    .rules-list {
+      margin: 16px 0 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .rules-list li {
+      color: #e2e8f0;
+      font-size: 0.96rem;
+    }
+
+    .allowed-highlight {
+      color: var(--green-allowed);
+      font-weight: 800;
+    }
+
+    .support-cta-btn {
+      display: inline-block;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      color: #ffffff;
+      font-weight: 800;
+      padding: 12px 22px;
+      border-radius: 10px;
+      border: 1px solid #c084fc;
+    }
+
+    /* Vote View */
+    .vote-box {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 28px;
+    }
+
+    .vote-key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(124, 58, 237, 0.15);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      font-weight: 700;
+      color: #f3e8ff;
+    }
+
+    .vote-grid-top {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .vote-grid-bottom {
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    .vote-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      color: #ffffff;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 12px;
+      padding: 15px 20px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .vote-grid-bottom .vote-btn {
+      max-width: 393px;
+    }
+
+    .vote-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold-accent);
+    }
+
+    /* Store View */
+    .store-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+    }
+
+    .username-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .username-group label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gold-accent);
+    }
+
+    .username-input {
+      background: #0b0814;
+      border: 1px solid var(--border-soft);
+      color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 9px;
+      min-width: 210px;
+    }
+
+    .store-category-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .store-cat-btn {
+      background: #1d1533;
+      border: 1px solid var(--border-soft);
+      color: var(--text-muted);
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .store-cat-btn.active,
+    .store-cat-btn:hover {
+      background: var(--purple-main);
+      color: #ffffff;
+      border-color: var(--gold-accent);
+    }
+
+    .store-layout {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .store-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .store-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .store-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(124, 58, 237, 0.25);
+      color: #e9d5ff;
+      width: fit-content;
+    }
+
+    .store-item-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .store-item-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .store-price {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--gold-accent);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fde047, #eab308);
+      color: #171204;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .cart-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 18px;
+      position: sticky;
+      top: 76px;
+    }
+
+    .cart-panel h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--gold-accent);
+    }
+
+    .cart-items {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+    }
+
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .cart-remove {
+      background: transparent;
+      border: none;
+      color: #f87171;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 900;
+      font-size: 1.05rem;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+    }
+
+    /* Staff View (Role Grouped + 3D Render) */
+    .staff-groups {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .staff-role-heading {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--gold-accent);
+      margin-bottom: 14px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .staff-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .staff-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .staff-avatar-box {
+      width: 54px;
+      height: 76px;
+      border-radius: 8px;
+      background: rgba(124, 58, 237, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .staff-avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .staff-name {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .staff-subrole {
+      font-size: 0.82rem;
+      color: #d8b4fe;
+    }
+
+    /* Bottom & Footer */
+    .bottom-info {
+      background: #0d0918;
+      border-top: 1px solid var(--border-soft);
+      padding: 44px 20px;
+    }
+
+    .bottom-grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .bottom-col h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--gold-accent);
+      margin-bottom: 12px;
+    }
+
+    .bottom-col p,
+    .bottom-col a,
+    .bottom-col button {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      background: none;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .bottom-col a:hover,
+    .bottom-col button:hover {
+      color: #ffffff;
+    }
+
+    footer {
+      background: #07050c;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 18px 20px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .admin-float-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 120;
+      background: linear-gradient(135deg, #7c3aed, #4c1d95);
+      color: #ffffff;
+      border: 1px solid var(--gold-accent);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(5px);
+      z-index: 150;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 820px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #140f24;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      border-radius: 16px;
+      padding: 24px;
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .session-badge {
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      color: #86efac;
+    }
+
+    .session-badge.expired {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #ffffff;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .admin-section {
+      background: #0d0918;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .admin-section h4 {
+      font-size: 1rem;
+      color: var(--gold-accent);
+      margin-bottom: 12px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .field-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .field-input,
+    .field-textarea,
+    .field-select {
+      width: 100%;
+      background: #17102b;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+    }
+
+    .field-textarea {
+      min-height: 105px;
+      resize: vertical;
+    }
+
+    .admin-list-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #17102b;
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+    }
+
+    .btn-purple {
+      background: var(--purple-main);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: #991b1b;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .admin-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e1438;
+      color: #fef08a;
+      border: 1px solid var(--gold-accent);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.22s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 860px) {
+      .hero-inner {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .portal-grid,
+      .rules-layout,
+      .vote-grid-top,
+      .store-layout,
+      .bottom-grid,
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .rules-sidebar,
+      .cart-panel {
+        position: static;
+      }
+
+      .vote-grid-bottom .vote-btn {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar" aria-label="Main Navigation">
+    <div class="nav-links">
+      <button class="nav-btn" data-view="rules" onclick="switchView('rules')">Rules</button>
+      <button class="nav-btn" data-view="vote" onclick="switchView('vote')">Vote</button>
+      <button class="nav-btn active" data-view="home" onclick="switchView('home')">Home</button>
+      <button class="nav-btn" data-view="store" onclick="switchView('store')">Store</button>
+      <button class="nav-btn" data-view="staff" onclick="switchView('staff')">Staff</button>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <canvas id="castleCanvas"></canvas>
+    <img id="heroCustomBg" class="hero-custom-bg" alt="SlayerMCC Custom Background" />
+    <div class="hero-overlay"></div>
+
+    <div class="hero-inner">
+      <div class="hero-side">
+        <div class="ip-card" onclick="copyServerIp()">
+          <div class="ip-label">Server IP</div>
+          <div class="ip-value" id="displayServerIp">play.slayermcc.fun</div>
+          <div class="ip-hint" id="ipCopyHint">Click to copy IP</div>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <div class="emblem-wrapper" id="emblemWrapper">
+          <div id="defaultLogoMark" style="display:flex;flex-direction:column;align-items:center;">
+            <div class="crown-s-box">
+              <svg class="crown-svg" viewBox="0 0 80 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8 34L4 12L24 22L40 6L56 22L76 12L72 34H8Z" fill="#facc15" stroke="#ca8a04" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="40" cy="24" r="4" fill="#7c3aed"/>
+                <circle cx="21" cy="26" r="3" fill="#9333ea"/>
+                <circle cx="59" cy="26" r="3" fill="#9333ea"/>
+              </svg>
+              <div class="s-letter">S</div>
+            </div>
+            <div class="mc-3d-badge">MC</div>
+          </div>
+          <img id="customLogoImg" class="custom-logo-img" alt="SlayerMCC Custom Logo" />
+          <div class="hero-server-name" id="displayServerName">SLAYERMCC</div>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <a id="heroDiscordLink" class="discord-card" href="https://discord.gg/HZ9Upwm3b" target="_blank" rel="noopener noreferrer">
+          <div class="discord-title">Join Our Discord</div>
+          <div class="discord-sub">Community &amp; Support</div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- HOME -->
+    <section id="view-home" class="view-section active">
+      <div class="section-heading">
+        <h2 id="homeGridHeading">Explore SlayerMCC</h2>
+        <p id="homeGridSub">Select a portal below to jump straight into the store, voting, rules, or staff team.</p>
+      </div>
+
+      <div class="portal-grid">
+        <button class="portal-card" onclick="switchView('store')">
+          <div>
+            <div class="portal-card-title" id="cardTitle-store">STORE</div>
+            <div class="portal-card-sub" id="cardSub-store">Click to view</div>
+          </div>
+          <div class="icon-slot" id="slot-store">
+            <img id="slotImg-store" alt="Store Icon" />
+            <span class="icon-slot-placeholder">STORE<br>ICON</span>
+          </div>
+        </button>
+
+        <button class="portal-card" onclick="switchView('vote')">
+          <div>
+            <div class="portal-card-title" id="cardTitle-vote">VOTE</div>
+            <div class="portal-card-sub" id="cardSub-vote">Click to view</div>
+          </div>
+          <div class="icon-slot" id="slot-vote">
+            <img id="slotImg-vote" alt="Vote Icon" />
+            <span class="icon-slot-placeholder">VOTE<br>ICON</span>
+          </div>
+        </button>
+
+        <button class="portal-card" onclick="switchView('rules')">
+          <div>
+            <div class="portal-card-title" id="cardTitle-rules">RULES</div>
+            <div class="portal-card-sub" id="cardSub-rules">Click to view</div>
+          </div>
+          <div class="icon-slot" id="slot-rules">
+            <img id="slotImg-rules" alt="Rules Icon" />
+            <span class="icon-slot-placeholder">RULES<br>ICON</span>
+          </div>
+        </button>
+
+        <button class="portal-card" onclick="switchView('staff')">
+          <div>
+            <div class="portal-card-title" id="cardTitle-staff">STAFF</div>
+            <div class="portal-card-sub" id="cardSub-staff">Click to view</div>
+          </div>
+          <div class="icon-slot" id="slot-staff">
+            <img id="slotImg-staff" alt="Staff Icon" />
+            <span class="icon-slot-placeholder">STAFF<br>ICON</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- RULES -->
+    <section id="view-rules" class="view-section">
+      <div class="rules-layout">
+        <aside class="rules-sidebar">
+          <div class="rules-sidebar-title">Rules</div>
+          <button class="rules-tab-btn active" data-ruletab="home" onclick="switchRulesTab('home')">HOME</button>
+          <button class="rules-tab-btn" data-ruletab="minecraft" onclick="switchRulesTab('minecraft')">MINECRAFT SERVER</button>
+          <button class="rules-tab-btn" data-ruletab="discord" onclick="switchRulesTab('discord')">DISCORD SERVER</button>
+        </aside>
+
+        <div class="rules-content-box">
+          <div id="rules-home" class="rules-panel active">
+            <h2 class="rules-title">SlayerMCC Official Rules</h2>
+            <div class="rules-updated" id="rulesLastUpdated">Last updated: December 2026</div>
+            <p style="color:#e2e8f0; margin-bottom:14px;">
+              Welcome to the official rules page for <strong>SlayerMCC</strong>. Here you will find our network-wide guidelines and Discord server rules. Should you fail to abide by these rules, you may lose the ability to participate in our community. Please keep in mind at all times that members of our Staff team can issue disciplinary actions for offences not listed here, and that you are solely responsible for the security and integrity of your own account. If you wish to report a possible rule violation, please visit our Support server on Discord using the link below.
+            </p>
+            <p style="font-style:italic; color:#cbd5e1; margin-top:16px;">
+              We hope you enjoy a safe and comfortable experience on our server. Thank you!
+            </p>
+            <p style="font-weight:800; color:#ffffff; margin-top:6px;">
+              - SlayerMCC Management and Staff
+            </p>
+            <a class="support-cta-btn" id="rulesDiscordBtn" href="https://discord.gg/HZ9Upwm3b" target="_blank" rel="noopener noreferrer">
+              Click to join the SlayerMCC Support server on Discord.
+            </a>
+          </div>
+
+          <div id="rules-minecraft" class="rules-panel">
+            <h2 class="rules-title">Minecraft Server Rules</h2>
+            <p style="font-weight:700; color:#f3e8ff; margin-top:18px;">
+              The following actions are not permitted on our server:
+            </p>
+            <ul class="rules-list" id="minecraftRulesList"></ul>
+            <p style="font-weight:700; color:#e2e8f0;">
+              Please also note that blocks may be unclaimed if the claim owner has not logged on in 30 days or more.
+            </p>
+          </div>
+
+          <div id="rules-discord" class="rules-panel">
+            <h2 class="rules-title">Discord Server Rules</h2>
+            <p style="font-weight:700; color:#f3e8ff; margin-top:18px;">
+              The following actions are not permitted on our Discord server:
+            </p>
+            <ul class="rules-list" id="discordRulesList"></ul>
+            <p style="font-weight:700; color:#e2e8f0;">
+              Generally, if it is not acceptable in-game, then it is not acceptable on Discord either.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOTE -->
+    <section id="view-vote" class="view-section">
+      <div class="vote-box">
+        <h2 class="rules-title" style="margin-bottom:20px;">Vote for SlayerMCC!</h2>
+        <div class="vote-key-banner">
+          <span style="font-size:1.5rem;">🗝️</span>
+          <span>You can receive up to 5 VOTE KEYS by voting for our server!</span>
+        </div>
+        <div class="vote-grid-top" id="voteGridTop"></div>
+        <div class="vote-grid-bottom" id="voteGridBottom"></div>
+      </div>
+    </section>
+
+    <!-- STORE -->
+    <section id="view-store" class="view-section">
+      <div class="section-heading">
+        <h2>SlayerMCC Store</h2>
+        <p>Crate Keys, Coins, and Ranks — enter your Minecraft username and add items to your cart.</p>
+      </div>
+
+      <div class="store-top-bar">
+        <div class="username-group">
+          <label for="mcUsernameInput">Minecraft Username:</label>
+          <input id="mcUsernameInput" class="username-input" type="text" placeholder="Enter exact IGN..." />
+        </div>
+
+        <div class="store-category-tabs">
+          <button class="store-cat-btn active" data-cat="All" onclick="filterStore('All')">All</button>
+          <button class="store-cat-btn" data-cat="Crate Keys" onclick="filterStore('Crate Keys')">Crate Keys</button>
+          <button class="store-cat-btn" data-cat="Coins" onclick="filterStore('Coins')">Coins</button>
+          <button class="store-cat-btn" data-cat="Ranks" onclick="filterStore('Ranks')">Ranks</button>
+        </div>
+      </div>
+
+      <div class="store-layout">
+        <div class="store-grid" id="storeItemsGrid"></div>
+        <aside class="cart-panel">
+          <h3>Your Cart</h3>
+          <div class="cart-items" id="cartItemsList"></div>
+          <div class="cart-total">
+            <span>Total</span>
+            <span id="cartTotalAmount">$0.00</span>
+          </div>
+          <button class="btn-gold" style="width:100%;" onclick="checkoutCart()">Proceed to Checkout</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STAFF -->
+    <section id="view-staff" class="view-section">
+      <div class="section-heading">
+        <h2>SlayerMCC Staff Team</h2>
+        <p>Official ranks and team members on SlayerMCC.</p>
+      </div>
+      <div class="staff-groups" id="staffGroupsContainer"></div>
+    </section>
+
+  </main>
+
+  <section class="bottom-info">
+    <div class="bottom-grid">
+      <div class="bottom-col">
+        <h3>Play Now</h3>
+        <p>Server IP: <strong style="color:#fef08a;" id="footerIpText">play.slayermcc.fun</strong></p>
+        <p>Java &amp; Bedrock Crossplay Ready</p>
+        <button onclick="copyServerIp()">Copy Server Address</button>
+      </div>
+      <div class="bottom-col">
+        <h3>Links</h3>
+        <button onclick="switchView('home')">Home</button>
+        <button onclick="switchView('rules')">Server Rules</button>
+        <button onclick="switchView('vote')">Vote Rewards</button>
+        <button onclick="switchView('store')">Store</button>
+      </div>
+      <div class="bottom-col">
+        <h3>Community</h3>
+        <a id="footerDiscordLink" href="https://discord.gg/HZ9Upwm3b" target="_blank" rel="noopener noreferrer">Official Discord Server</a>
+        <button onclick="switchView('staff')">Staff Team</button>
+        <button onclick="openAdminModal()">Admin Control Panel</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© SlayerMCC. Not affiliated with Mojang AB or Microsoft.</span>
+  </footer>
+
+  <button class="admin-float-btn" onclick="openAdminModal()">Admin Panel</button>
+
+  <!-- Admin Modal -->
+  <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h3 id="adminModalTitle" style="color:var(--gold-accent);">Admin Control Panel</h3>
+          <span id="adminSessionBadge" class="session-badge expired">Locked</span>
+        </div>
+        <button class="modal-close" onclick="closeAdminModal()" aria-label="Close">✕</button>
+      </div>
+
+      <!-- Password Screen -->
+      <div id="adminLoginBox" class="admin-section">
+        <h4>Enter Admin Password</h4>
+        <div class="field-group">
+          <label for="adminPasswordInput">Password</label>
+          <input id="adminPasswordInput" class="field-input" type="password" placeholder="Enter password..." onkeydown="if(event.key==='Enter') unlockAdmin()" />
+        </div>
+        <button class="btn-gold" onclick="unlockAdmin()">Unlock Panel</button>
+      </div>
+
+      <!-- Unlocked Controls (Home, Store, Vote, Rules, Staff) -->
+      <div id="adminControlsBox" style="display:none;">
+
+        <!-- HOME CONTROLS -->
+        <div class="admin-section">
+          <h4>Home — Server Branding, Cards &amp; Icon Slots</h4>
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="cfgServerName">Server Name</label>
+              <input id="cfgServerName" class="field-input" type="text" />
+            </div>
+            <div class="field-group">
+              <label for="cfgServerIp">Server IP</label>
+              <input id="cfgServerIp" class="field-input" type="text" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="cfgHomeHeading">Home Heading</label>
+              <input id="cfgHomeHeading" class="field-input" type="text" />
+            </div>
+            <div class="field-group">
+              <label for="cfgHomeSub">Home Subtitle</label>
+              <input id="cfgHomeSub" class="field-input" type="text" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="cfgDiscordUrl">Discord Invite URL</label>
+              <input id="cfgDiscordUrl" class="field-input" type="url" />
+            </div>
+            <div class="field-group">
+              <label for="cfgLogoScale">Logo Scale (<span id="scaleValLabel">1.0</span>x)</label>
+              <input id="cfgLogoScale" type="range" min="0.7" max="1.4" step="0.05" oninput="document.getElementById('scaleValLabel').textContent=this.value" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="cfgCardStart">Purple Card Color 1</label>
+              <input id="cfgCardStart" class="field-input" type="color" />
+            </div>
+            <div class="field-group">
+              <label for="cfgCardEnd">Purple Card Color 2</label>
+              <input id="cfgCardEnd" class="field-input" type="color" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="iconUrlStore">STORE Icon URL / File</label>
+              <input id="iconUrlStore" class="field-input" type="text" placeholder="Image URL..." />
+              <input type="file" accept="image/*" onchange="handleFileUpload(event, 'icon-store')" />
+            </div>
+            <div class="field-group">
+              <label for="iconUrlVote">VOTE Icon URL / File</label>
+              <input id="iconUrlVote" class="field-input" type="text" placeholder="Image URL..." />
+              <input type="file" accept="image/*" onchange="handleFileUpload(event, 'icon-vote')" />
+            </div>
+            <div class="field-group">
+              <label for="iconUrlRules">RULES Icon URL / File</label>
+              <input id="iconUrlRules" class="field-input" type="text" placeholder="Image URL..." />
+              <input type="file" accept="image/*" onchange="handleFileUpload(event, 'icon-rules')" />
+            </div>
+            <div class="field-group">
+              <label for="iconUrlStaff">STAFF Icon URL / File</label>
+              <input id="iconUrlStaff" class="field-input" type="text" placeholder="Image URL..." />
+              <input type="file" accept="image/*" onchange="handleFileUpload(event, 'icon-staff')" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="cfgCustomBgUrl">Custom Hero Background URL / File</label>
+              <input id="cfgCustomBgUrl" class="field-input" type="text" placeholder="Background URL..." />
+              <input type="file" accept="image/*" onchange="handleFileUpload(event, 'bg')" />
+            </div>
+            <div class="field-group">
+              <label for="cfgCustomLogoUrl">Custom Logo URL / File</label>
+              <input id="cfgCustomLogoUrl" class="field-input" type="text" placeholder="Logo URL..." />
+              <input type="file" accept="image/*" onchange="handleFileUpload(event, 'logo')" />
+            </div>
+          </div>
+        </div>
+
+        <!-- STORE CONTROLS -->
+        <div class="admin-section">
+          <h4>Store — Create or Edit Name, Category, Price &amp; More</h4>
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="storeItemCategory">Category</label>
+              <select id="storeItemCategory" class="field-select">
+                <option value="Crate Keys">Crate Keys</option>
+                <option value="Coins">Coins</option>
+                <option value="Ranks">Ranks</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="storeItemName">Item Name</label>
+              <input id="storeItemName" class="field-input" type="text" placeholder="e.g. 5x Slayer Keys or MVP Rank" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="storeItemPrice">Price ($)</label>
+              <input id="storeItemPrice" class="field-input" type="number" step="0.01" min="0" placeholder="9.99" />
+            </div>
+            <div class="field-group">
+              <label for="storeItemDesc">Description / Perks</label>
+              <input id="storeItemDesc" class="field-input" type="text" placeholder="Short item details..." />
+            </div>
+          </div>
+          <div class="admin-btn-row">
+            <button class="btn-purple" id="storeSaveItemBtn" onclick="saveStoreItem()">Add Store Item</button>
+            <button class="btn-purple" onclick="resetStoreForm()">Clear Form</button>
+          </div>
+          <div id="adminStoreItemsList" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- VOTE CONTROLS -->
+        <div class="admin-section">
+          <h4>Vote — Edit 5 Vote Button Labels &amp; Links</h4>
+          <div class="form-grid-2" id="adminVoteLinksEditor"></div>
+        </div>
+
+        <!-- RULES CONTROLS -->
+        <div class="admin-section">
+          <h4>Rules — Edit Minecraft &amp; Discord Rules</h4>
+          <div class="field-group">
+            <label for="cfgMcRulesText">Minecraft Rules (One per line)</label>
+            <textarea id="cfgMcRulesText" class="field-textarea"></textarea>
+          </div>
+          <div class="field-group">
+            <label for="cfgDcRulesText">Discord Rules (One per line)</label>
+            <textarea id="cfgDcRulesText" class="field-textarea"></textarea>
+          </div>
+        </div>
+
+        <!-- STAFF CONTROLS -->
+        <div class="admin-section">
+          <h4>Staff — Add Member by Username &amp; Role</h4>
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="newStaffUsername">Minecraft Username</label>
+              <input id="newStaffUsername" class="field-input" type="text" placeholder="e.g. Notch" />
+            </div>
+            <div class="field-group">
+              <label for="newStaffRole">Role</label>
+              <input id="newStaffRole" class="field-input" type="text" placeholder="Owner, Manager, Admin, Mod..." />
+            </div>
+          </div>
+          <button class="btn-purple" onclick="addStaffMember()">Add Staff Member</button>
+          <div id="adminStaffList" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="admin-btn-row">
+          <button class="btn-gold" onclick="saveAllAdminChanges()">Save All Changes</button>
+          <button class="btn-purple" onclick="lockAdminManual()">Lock Panel</button>
+          <button class="btn-danger" onclick="resetAllDefaults()">Reset Defaults</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = 'slayermcc_site_config_v3';
+    const ADMIN_PASS = '@waleed2012';
+
+    const DEFAULT_MC_RULES = [
+      'Spamming',
+      'Disrespectful behavior',
+      'Bigotry (slurs, derogatory comments regarding race, gender, disability, etc.)',
+      'Griefing/Stealing (BOTH ARE ALLOWED ON LIFESTEAL AND CHERRY REALMS)',
+      'Staff disrespect',
+      'Advertising/Self-promotion',
+      'Use of unfair advantage',
+      'Client modifications which provide unfair advantages, including but not limited to Easy Place, Aim Assist, X-Ray, or Replay Mod (as it is also capable of functioning as an x-ray or freecam).',
+      'Bypassing disciplinary actions',
+      'Fighting/Drama',
+      'Use of inappropriate usernames or skins',
+      'Discussing politics/religion',
+      'Refusal to leave a location',
+      'Abusing nicknames',
+      'Building inappropriate structures',
+      'Selecting inappropriate item names',
+      'Threatening behavior',
+      'Discussion or use of duplication exploits',
+      'Discussion or use of lag machines',
+      'Sending suspicious links',
+      'Predatory behavior',
+      'Encouraging rule-breaking behavior',
+      'Discussion of sensitive topics',
+      'Discussing punishments',
+      'Scamming (THIS IS ALLOWED ON LIFESTEAL AND CHERRY REALMS)',
+      'Exploiting the server',
+      'Trapping and killing other players (TELEPORTATION KILLS ARE ALLOWED ON LIFESTEAL AND CHERRY REALMS)',
+      'Impersonation',
+      'Real-life trades of any kind',
+      'Bot attacks',
+      'IP-grabbing',
+      'Abusing alts'
+    ];
+
+    const DEFAULT_DC_RULES = [
+      'Speaking in a non-English language',
+      'Spamming',
+      'Disrespectful behavior',
+      'Use of inappropriate names or other profile attributes',
+      'Advertising/Self-promotion',
+      'Bypassing chat filters',
+      'Bigotry (slurs, derogatory comments regarding race, gender, disability, etc.)',
+      'Staff disrespect',
+      'Abusing screenshare privileges',
+      'Trolling behavior',
+      'Sending suspicious/irrelevant links',
+      'Discussion of sensitive topics',
+      'Discussing punishments',
+      'Abusing support/suggestions systems',
+      'Impersonation',
+      'Threatening behavior',
+      'Discussing politics/religion',
+      'Fighting/Drama',
+      'Predatory behavior',
+      'Exploiting the support system and staff',
+      'Bot attacks',
+      'IP-grabbing',
+      'Using commands in the wrong channel',
+      'Bypassing disciplinary actions',
+      'Submitting duplicate tickets',
+      'Real-life trades of any kind'
+    ];
+
+    const DEFAULT_STORE_ITEMS = [
+      { id: 'key-slayer', category: 'Crate Keys', name: '3x Slayer Crate Keys', price: 4.99, desc: 'Unlock high-tier weapons, armor trims, and rare perks.' },
+      { id: 'coins-10k', category: 'Coins', name: '10,000 Slayer Coins', price: 3.49, desc: 'Instant in-game currency balance for player trades and upgrades.' },
+      { id: 'rank-vip', category: 'Ranks', name: 'VIP Rank', price: 7.99, desc: 'Prefix tag, extra homes, and priority queue access.' }
+    ];
+
+    const DEFAULT_STAFF = [
+      { username: 'Waleed', role: 'Owner' }
+    ];
+
+    const DEFAULT_CONFIG = {
+      serverName: 'SLAYERMCC',
+      serverIp: 'play.slayermcc.fun',
+      discordUrl: 'https://discord.gg/HZ9Upwm3b',
+      homeHeading: 'Explore SlayerMCC',
+      homeSub: 'Select a portal below to jump straight into the store, voting, rules, or staff team.',
+      customBg: '',
+      customLogo: '',
+      logoScale: 1,
+      bobSpeed: 3.4,
+      cardStart: '#6d28d9',
+      cardEnd: '#4c1d95',
+      icons: { store: '', vote: '', rules: '', staff: '' },
+      voteLinks: [
+        { label: 'VOTE #1', url: 'https://minecraftservers.org/' },
+        { label: 'VOTE #2', url: 'https://topg.org/minecraft-servers' },
+        { label: 'VOTE #3', url: 'https://minecraft-mp.com/' },
+        { label: 'VOTE #4', url: 'https://planetminecraft.com/' },
+        { label: 'VOTE #5', url: 'https://discords.com/' }
+      ],
+      mcRules: [...DEFAULT_MC_RULES],
+      dcRules: [...DEFAULT_DC_RULES],
+      storeItems: [...DEFAULT_STORE_ITEMS],
+      staff: [...DEFAULT_STAFF]
+    };
+
+    function cloneDefaultConfig() {
+      return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    }
+
+    let config = loadConfig();
+    let cart = [];
+    let currentStoreCat = 'All';
+    let editingStoreId = null;
+    let isAdminUnlocked = false;
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefaultConfig();
+        const parsed = JSON.parse(raw);
+        const base = cloneDefaultConfig();
+        return {
+          ...base,
+          ...parsed,
+          icons: { ...base.icons, ...(parsed.icons || {}) },
+          voteLinks: Array.isArray(parsed.voteLinks) && parsed.voteLinks.length === 5
+            ? parsed.voteLinks
+            : base.voteLinks,
+          mcRules: Array.isArray(parsed.mcRules) && parsed.mcRules.length ? parsed.mcRules : base.mcRules,
+          dcRules: Array.isArray(parsed.dcRules) && parsed.dcRules.length ? parsed.dcRules : base.dcRules,
+          storeItems: Array.isArray(parsed.storeItems) ? parsed.storeItems : base.storeItems,
+          staff: Array.isArray(parsed.staff) ? parsed.staff : base.staff
+        };
+      } catch {
+        return cloneDefaultConfig();
+      }
+    }
+
+    function saveConfigToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+      } catch {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchRulesTab(tabName) {
+      document.querySelectorAll('.rules-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.ruletab === tabName);
+      });
+      document.querySelectorAll('.rules-panel').forEach(panel => {
+        panel.classList.remove('active');
+      });
+      const target = document.getElementById('rules-' + tabName);
+      if (target) target.classList.add('active');
+    }
+
+    function copyServerIp() {
+      const ip = config.serverIp || 'play.slayermcc.fun';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ip).catch(() => {});
+      }
+      const hint = document.getElementById('ipCopyHint');
+      if (hint) {
+        hint.textContent = 'Copied!';
+        setTimeout(() => { hint.textContent = 'Click to copy IP'; }, 2000);
+      }
+      showToast('Copied IP: ' + ip);
+    }
+
+    function highlightAllowedText(text) {
+      return text
+        .replace(/\(BOTH ARE ALLOWED ON LIFESTEAL AND CHERRY REALMS\)/gi,
+          '<span class="allowed-highlight">(BOTH ARE ALLOWED ON LIFESTEAL AND CHERRY REALMS)</span>')
+        .replace(/\(THIS IS ALLOWED ON LIFESTEAL AND CHERRY REALMS\)/gi,
+          '<span class="allowed-highlight">(THIS IS ALLOWED ON LIFESTEAL AND CHERRY REALMS)</span>')
+        .replace(/\(TELEPORTATION KILLS ARE ALLOWED ON LIFESTEAL AND CHERRY REALMS\)/gi,
+          '<span class="allowed-highlight">(TELEPORTATION KILLS ARE ALLOWED ON LIFESTEAL AND CHERRY REALMS)</span>');
+    }
+
+    function renderRules() {
+      const mcEl = document.getElementById('minecraftRulesList');
+      const dcEl = document.getElementById('discordRulesList');
+      if (mcEl) {
+        mcEl.innerHTML = config.mcRules
+          .map(rule => `<li>${highlightAllowedText(escapeHtml(rule))}</li>`).join('');
+      }
+      if (dcEl) {
+        dcEl.innerHTML = config.dcRules
+          .map(rule => `<li>${escapeHtml(rule)}</li>`).join('');
+      }
+    }
+
+    function renderVoteButtons() {
+      const topEl = document.getElementById('voteGridTop');
+      const botEl = document.getElementById('voteGridBottom');
+      if (!topEl || !botEl) return;
+      const links = config.voteLinks;
+      topEl.innerHTML = links.slice(0, 4).map((item, idx) => `
+        <button class="vote-btn" onclick="openVoteLink(${idx})">
+          <span>${escapeHtml(item.label || 'VOTE #' + (idx + 1))}</span>
+          <span>↗</span>
+        </button>
+      `).join('');
+
+      const fifth = links[4] || { label: 'VOTE #5', url: 'https://discords.com/' };
+      botEl.innerHTML = `
+        <button class="vote-btn" onclick="openVoteLink(4)">
+          <span>${escapeHtml(fifth.label || 'VOTE #5')}</span>
+          <span>↗</span>
+        </button>
+      `;
+    }
+
+    function openVoteLink(index) {
+      const url = (config.voteLinks[index] && config.voteLinks[index].url || '').trim();
+      if (!url) {
+        showToast('Set this vote link in Admin Panel.');
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function filterStore(cat) {
+      currentStoreCat = cat;
+      document.querySelectorAll('.store-cat-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cat === cat);
+      });
+      renderStoreItems();
+    }
+
+    function renderStoreItems() {
+      const grid = document.getElementById('storeItemsGrid');
+      if (!grid) return;
+      const list = currentStoreCat === 'All'
+        ? config.storeItems
+        : config.storeItems.filter(item => item.category === currentStoreCat);
+
+      if (!list.length) {
+        grid.innerHTML = '<p style="color:var(--text-muted);">No items in this category yet.</p>';
+        return;
+      }
+
+      grid.innerHTML = list.map(item => `
+        <div class="store-card">
+          <span class="store-badge">${escapeHtml(item.category)}</span>
+          <div class="store-item-title">${escapeHtml(item.name)}</div>
+          <div class="store-item-desc">${escapeHtml(item.desc)}</div>
+          <div class="store-price">$${Number(item.price || 0).toFixed(2)}</div>
+          <button class="btn-gold" onclick="addToCart('${item.id}')">Add to Cart</button>
+        </div>
+      `).join('');
+    }
+
+    function addToCart(itemId) {
+      const item = config.storeItems.find(i => i.id === itemId);
+      if (!item) return;
+      cart.push(item);
+      renderCart();
+      showToast('Added ' + item.name);
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartItemsList');
+      const totalEl = document.getElementById('cartTotalAmount');
+      if (!container || !totalEl) return;
+
+      if (!cart.length) {
+        container.innerHTML = '<p style="color:var(--text-muted); font-size:0.88rem;">Your cart is empty.</p>';
+        totalEl.textContent = '$0.00';
+        return;
+      }
+
+      container.innerHTML = cart.map((item, idx) => `
+        <div class="cart-row">
+          <span>${escapeHtml(item.name)} ($${Number(item.price).toFixed(2)})</span>
+          <button class="cart-remove" onclick="removeFromCart(${idx})">✕</button>
+        </div>
+      `).join('');
+
+      const sum = cart.reduce((acc, item) => acc + Number(item.price || 0), 0);
+      totalEl.textContent = '$' + sum.toFixed(2);
+    }
+
+    function checkoutCart() {
+      const ignInput = document.getElementById('mcUsernameInput');
+      const ign = ignInput ? ignInput.value.trim() : '';
+      if (!ign) {
+        showToast('Enter your Minecraft username first.');
+        if (ignInput) ignInput.focus();
+        return;
+      }
+      if (!cart.length) {
+        showToast('Your cart is empty.');
+        return;
+      }
+      const total = cart.reduce((acc, item) => acc + Number(item.price || 0), 0).toFixed(2);
+      showToast(`Order ready for ${ign} — $${total}`);
+    }
+
+    function renderStaff() {
+      const container = document.getElementById('staffGroupsContainer');
+      if (!container) return;
+      if (!config.staff.length) {
+        container.innerHTML = '<p style="text-align:center;color:var(--text-muted);">No staff members added yet.</p>';
+        return;
+      }
+
+      const grouped = new Map();
+      config.staff.forEach(m => {
+        const role = (m.role || 'Staff').trim();
+        if (!grouped.has(role)) grouped.set(role, []);
+        grouped.get(role).push(m);
+      });
+
+      let html = '';
+      grouped.forEach((members, role) => {
+        html += `
+          <div>
+            <div class="staff-role-heading">${escapeHtml(role)}</div>
+            <div class="staff-grid">
+              ${members.map(m => {
+                const safeUser = encodeURIComponent(m.username.trim());
+                return `
+                  <div class="staff-card">
+                    <div class="staff-avatar-box">
+                      <img src="https://mc-heads.net/body/${safeUser}/left" alt="${escapeAttr(m.username)}" onerror="this.style.display='none'" />
+                    </div>
+                    <div>
+                      <div class="staff-name">${escapeHtml(m.username)}</div>
+                      <div class="staff-subrole">${escapeHtml(role)}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function setTextIfExists(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+
+    function applyConfigToDOM() {
+      document.documentElement.style.setProperty('--logo-scale', config.logoScale);
+      document.documentElement.style.setProperty('--bob-speed', `${config.bobSpeed}s`);
+      document.documentElement.style.setProperty('--portal-card-start', config.cardStart);
+      document.documentElement.style.setProperty('--portal-card-end', config.cardEnd);
+
+      setTextIfExists('displayServerName', config.serverName || 'SLAYERMCC');
+      setTextIfExists('displayServerIp', config.serverIp || 'play.slayermcc.fun');
+      setTextIfExists('footerIpText', config.serverIp || 'play.slayermcc.fun');
+      setTextIfExists('homeGridHeading', config.homeHeading || 'Explore SlayerMCC');
+      setTextIfExists('homeGridSub', config.homeSub || '');
+
+      const discordUrl = config.discordUrl || 'https://discord.gg/HZ9Upwm3b';
+      ['heroDiscordLink', 'rulesDiscordBtn', 'footerDiscordLink'].forEach(id => {
+        const a = document.getElementById(id);
+        if (a) a.href = discordUrl;
+      });
+
+      const bgImg = document.getElementById('heroCustomBg');
+      if (bgImg) {
+        if (config.customBg) {
+          bgImg.src = config.customBg;
+          bgImg.classList.add('active');
+        } else {
+          bgImg.removeAttribute('src');
+          bgImg.classList.remove('active');
+        }
+      }
+
+      const defaultMark = document.getElementById('defaultLogoMark');
+      const customLogo = document.getElementById('customLogoImg');
+      if (defaultMark && customLogo) {
+        if (config.customLogo) {
+          customLogo.src = config.customLogo;
+          customLogo.classList.add('active');
+          defaultMark.style.display = 'none';
+        } else {
+          customLogo.removeAttribute('src');
+          customLogo.classList.remove('active');
+          defaultMark.style.display = 'flex';
+        }
+      }
+
+      ['store', 'vote', 'rules', 'staff'].forEach(key => {
+        const slotEl = document.getElementById('slot-' + key);
+        const imgEl = document.getElementById('slotImg-' + key);
+        const iconSrc = config.icons[key];
+        if (slotEl && imgEl) {
+          if (iconSrc) {
+            imgEl.src = iconSrc;
+            slotEl.classList.add('has-icon');
+          } else {
+            imgEl.removeAttribute('src');
+            slotEl.classList.remove('has-icon');
+          }
+        }
+      });
+
+      renderRules();
+      renderVoteButtons();
+      renderStoreItems();
+      renderCart();
+      renderStaff();
+    }
+
+    /* Admin Modal & Session */
+    function updateSessionUI() {
+      const badge = document.getElementById('adminSessionBadge');
+      if (!badge) return;
+      if (isAdminUnlocked) {
+        badge.textContent = 'Unlocked';
+        badge.classList.remove('expired');
+      } else {
+        badge.textContent = 'Locked';
+        badge.classList.add('expired');
+      }
+    }
+
+    function lockAdminManual() {
+      isAdminUnlocked = false;
+      const loginBox = document.getElementById('adminLoginBox');
+      const controlsBox = document.getElementById('adminControlsBox');
+      const passInput = document.getElementById('adminPasswordInput');
+      if (loginBox) loginBox.style.display = 'block';
+      if (controlsBox) controlsBox.style.display = 'none';
+      if (passInput) passInput.value = '';
+      updateSessionUI();
+      showToast('Admin panel locked');
+    }
+
+    function openAdminModal() {
+      const modal = document.getElementById('adminModal');
+      if (!modal) return;
+      modal.classList.add('open');
+      if (isAdminUnlocked) {
+        const loginBox = document.getElementById('adminLoginBox');
+        const controlsBox = document.getElementById('adminControlsBox');
+        if (loginBox) loginBox.style.display = 'none';
+        if (controlsBox) controlsBox.style.display = 'block';
+        populateAdminInputs();
+        updateSessionUI();
+      } else {
+        lockAdminManual();
+      }
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('adminModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function unlockAdmin() {
+      const passInput = document.getElementById('adminPasswordInput');
+      const pass = passInput ? passInput.value : '';
+      if (pass !== ADMIN_PASS) {
+        showToast('Incorrect password.');
+        return;
+      }
+      isAdminUnlocked = true;
+      const loginBox = document.getElementById('adminLoginBox');
+      const controlsBox = document.getElementById('adminControlsBox');
+      if (loginBox) loginBox.style.display = 'none';
+      if (controlsBox) controlsBox.style.display = 'block';
+      updateSessionUI();
+      populateAdminInputs();
+      showToast('Admin panel unlocked!');
+    }
+
+    function populateAdminInputs() {
+      document.getElementById('cfgServerName').value = config.serverName;
+      document.getElementById('cfgServerIp').value = config.serverIp;
+      document.getElementById('cfgHomeHeading').value = config.homeHeading;
+      document.getElementById('cfgHomeSub').value = config.homeSub;
+      document.getElementById('cfgDiscordUrl').value = config.discordUrl;
+      document.getElementById('cfgLogoScale').value = config.logoScale;
+      document.getElementById('scaleValLabel').textContent = config.logoScale;
+      document.getElementById('cfgCardStart').value = config.cardStart;
+      document.getElementById('cfgCardEnd').value = config.cardEnd;
+
+      document.getElementById('iconUrlStore').value = config.icons.store.startsWith('data:') ? '' : config.icons.store;
+      document.getElementById('iconUrlVote').value = config.icons.vote.startsWith('data:') ? '' : config.icons.vote;
+      document.getElementById('iconUrlRules').value = config.icons.rules.startsWith('data:') ? '' : config.icons.rules;
+      document.getElementById('iconUrlStaff').value = config.icons.staff.startsWith('data:') ? '' : config.icons.staff;
+
+      document.getElementById('cfgCustomBgUrl').value = config.customBg.startsWith('data:') ? '' : config.customBg;
+      document.getElementById('cfgCustomLogoUrl').value = config.customLogo.startsWith('data:') ? '' : config.customLogo;
+
+      document.getElementById('adminVoteLinksEditor').innerHTML = config.voteLinks.map((v, i) => `
+        <div class="field-group">
+          <label for="voteLabel-${i}">Vote #${i + 1} Label</label>
+          <input id="voteLabel-${i}" class="field-input" type="text" value="${escapeAttr(v.label)}" />
+        </div>
+        <div class="field-group">
+          <label for="voteUrl-${i}">Vote #${i + 1} Link URL</label>
+          <input id="voteUrl-${i}" class="field-input" type="url" value="${escapeAttr(v.url)}" placeholder="https://..." />
+        </div>
+      `).join('');
+
+      document.getElementById('cfgMcRulesText').value = config.mcRules.join('\n');
+      document.getElementById('cfgDcRulesText').value = config.dcRules.join('\n');
+
+      renderAdminStoreList();
+      renderAdminStaffList();
+    }
+
+    function saveStoreItem() {
+      const category = document.getElementById('storeItemCategory').value;
+      const name = document.getElementById('storeItemName').value.trim();
+      const price = parseFloat(document.getElementById('storeItemPrice').value);
+      const desc = document.getElementById('storeItemDesc').value.trim() || `${category} bundle on SlayerMCC.`;
+
+      if (!name || Number.isNaN(price) || price < 0) {
+        showToast('Enter valid item name and price.');
+        return;
+      }
+
+      if (editingStoreId) {
+        const idx = config.storeItems.findIndex(i => i.id === editingStoreId);
+        if (idx !== -1) {
+          config.storeItems[idx] = { ...config.storeItems[idx], category, name, price, desc };
+        }
+        editingStoreId = null;
+        document.getElementById('storeSaveItemBtn').textContent = 'Add Store Item';
+        showToast('Store item updated');
+      } else {
+        config.storeItems.push({
+          id: 'item-' + Date.now(),
+          category,
+          name,
+          price,
+          desc
+        });
+        showToast('Store item added');
+      }
+
+      saveConfigToStorage();
+      renderStoreItems();
+      renderAdminStoreList();
+      resetStoreForm();
+    }
+
+    function editStoreItem(id) {
+      const item = config.storeItems.find(i => i.id === id);
+      if (!item) return;
+      editingStoreId = id;
+      document.getElementById('storeItemCategory').value = item.category;
+      document.getElementById('storeItemName').value = item.name;
+      document.getElementById('storeItemPrice').value = item.price;
+      document.getElementById('storeItemDesc').value = item.desc;
+      document.getElementById('storeSaveItemBtn').textContent = 'Update Item';
+    }
+
+    function deleteStoreItem(id) {
+      config.storeItems = config.storeItems.filter(i => i.id !== id);
+      saveConfigToStorage();
+      renderStoreItems();
+      renderAdminStoreList();
+      showToast('Item removed');
+    }
+
+    function resetStoreForm() {
+      editingStoreId = null;
+      document.getElementById('storeItemName').value = '';
+      document.getElementById('storeItemPrice').value = '';
+      document.getElementById('storeItemDesc').value = '';
+      document.getElementById('storeSaveItemBtn').textContent = 'Add Store Item';
+    }
+
+    function renderAdminStoreList() {
+      const box = document.getElementById('adminStoreItemsList');
+      if (!box) return;
+      if (!config.storeItems.length) {
+        box.innerHTML = '<p style="color:var(--text-muted);font-size:0.85rem;">No store items.</p>';
+        return;
+      }
+      box.innerHTML = config.storeItems.map(item => `
+        <div class="admin-list-item">
+          <div>
+            <strong>${escapeHtml(item.name)}</strong> [${escapeHtml(item.category)}] — <span style="color:var(--gold-accent);">$${Number(item.price).toFixed(2)}</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-purple" onclick="editStoreItem('${item.id}')">Edit</button>
+            <button class="btn-danger" onclick="deleteStoreItem('${item.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addStaffMember() {
+      const username = document.getElementById('newStaffUsername').value.trim();
+      const role = document.getElementById('newStaffRole').value.trim();
+      if (!username || !role) {
+        showToast('Enter username and role.');
+        return;
+      }
+      config.staff.push({ username, role });
+      document.getElementById('newStaffUsername').value = '';
+      document.getElementById('newStaffRole').value = '';
+      saveConfigToStorage();
+      renderStaff();
+      renderAdminStaffList();
+      showToast(`Added ${username} as ${role}`);
+    }
+
+    function removeStaffMember(index) {
+      config.staff.splice(index, 1);
+      saveConfigToStorage();
+      renderStaff();
+      renderAdminStaffList();
+      showToast('Staff member removed');
+    }
+
+    function renderAdminStaffList() {
+      const box = document.getElementById('adminStaffList');
+      if (!box) return;
+      if (!config.staff.length) {
+        box.innerHTML = '<p style="color:var(--text-muted);font-size:0.85rem;">No staff members.</p>';
+        return;
+      }
+      box.innerHTML = config.staff.map((m, idx) => `
+        <div class="admin-list-item">
+          <div><strong>${escapeHtml(m.username)}</strong> — <span style="color:var(--gold-accent);">${escapeHtml(m.role)}</span></div>
+          <button class="btn-danger" onclick="removeStaffMember(${idx})">Remove</button>
+        </div>
+      `).join('');
+    }
+
+    function handleFileUpload(event, target) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        if (target === 'bg') config.customBg = dataUrl;
+        else if (target === 'logo') config.customLogo = dataUrl;
+        else if (target.startsWith('icon-')) {
+          config.icons[target.replace('icon-', '')] = dataUrl;
+        }
+        applyConfigToDOM();
+        showToast('Image applied');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveAllAdminChanges() {
+      config.serverName = document.getElementById('cfgServerName').value.trim() || 'SLAYERMCC';
+      config.serverIp = document.getElementById('cfgServerIp').value.trim() || 'play.slayermcc.fun';
+      config.homeHeading = document.getElementById('cfgHomeHeading').value.trim() || 'Explore SlayerMCC';
+      config.homeSub = document.getElementById('cfgHomeSub').value.trim();
+      config.discordUrl = document.getElementById('cfgDiscordUrl').value.trim() || 'https://discord.gg/HZ9Upwm3b';
+      config.logoScale = parseFloat(document.getElementById('cfgLogoScale').value) || 1;
+      config.cardStart = document.getElementById('cfgCardStart').value || '#6d28d9';
+      config.cardEnd = document.getElementById('cfgCardEnd').value || '#4c1d95';
+
+      const bgUrl = document.getElementById('cfgCustomBgUrl').value.trim();
+      if (bgUrl) config.customBg = bgUrl;
+      else if (!config.customBg.startsWith('data:')) config.customBg = '';
+
+      const logoUrl = document.getElementById('cfgCustomLogoUrl').value.trim();
+      if (logoUrl) config.customLogo = logoUrl;
+      else if (!config.customLogo.startsWith('data:')) config.customLogo = '';
+
+      ['store', 'vote', 'rules', 'staff'].forEach(k => {
+        const cap = k.charAt(0).toUpperCase() + k.slice(1);
+        const urlVal = document.getElementById('iconUrl' + cap).value.trim();
+        if (urlVal) config.icons[k] = urlVal;
+        else if (!config.icons[k].startsWith('data:')) config.icons[k] = '';
+      });
+
+      config.voteLinks = config.voteLinks.map((_, i) => ({
+        label: document.getElementById(`voteLabel-${i}`).value.trim() || `VOTE #${i + 1}`,
+        url: document.getElementById(`voteUrl-${i}`).value.trim()
+      }));
+
+      const mcLines = document.getElementById('cfgMcRulesText').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const dcLines = document.getElementById('cfgDcRulesText').value.split('\n').map(s => s.trim()).filter(Boolean);
+      if (mcLines.length) config.mcRules = mcLines;
+      if (dcLines.length) config.dcRules = dcLines;
+
+      saveConfigToStorage();
+      applyConfigToDOM();
+      showToast('All changes saved!');
+    }
+
+    function resetAllDefaults() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      config = cloneDefaultConfig();
+      applyConfigToDOM();
+      populateAdminInputs();
+      showToast('Reset to defaults');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    /* Neon Castle Canvas */
+    (function initCastleCanvas() {
+      const canvas = document.getElementById('castleCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0, t = 0;
+
+      const stars = Array.from({ length: 50 }, () => ({
+        x: Math.random(),
+        y: Math.random() * 0.75,
+        r: Math.random() * 1.5 + 0.5,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        w = canvas.width = Math.max(1, rect.width);
+        h = canvas.height = Math.max(1, rect.height);
+      }
+
+      function draw() {
+        t += 0.016;
+        ctx.clearRect(0, 0, w, h);
+
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#0d061c');
+        sky.addColorStop(0.55, '#1e0d42');
+        sky.addColorStop(1, '#09070f');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        stars.forEach(s => {
+          const alpha = 0.35 + 0.65 * Math.sin(t * 2 + s.phase);
+          ctx.fillStyle = `rgba(233, 213, 255, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const bob = Math.sin(t * 1.4) * 6;
+        const cx = w * 0.5;
+        const cy = h * 0.74 + bob;
+
+        ctx.fillStyle = '#1b0f36';
+        ctx.beginPath();
+        ctx.moveTo(cx - 170, cy);
+        ctx.lineTo(cx + 170, cy);
+        ctx.lineTo(cx + 85, cy + 75);
+        ctx.lineTo(cx - 15, cy + 105);
+        ctx.lineTo(cx - 110, cy + 65);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#281452';
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.38)';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(cx - 115, cy - 75, 42, 75);
+        ctx.strokeRect(cx - 115, cy - 75, 42, 75);
+        ctx.fillRect(cx - 48, cy - 105, 96, 105);
+        ctx.strokeRect(cx - 48, cy - 105, 96, 105);
+        ctx.fillRect(cx + 73, cy - 75, 42, 75);
+        ctx.strokeRect(cx + 73, cy - 75, 42, 75);
+
+        ctx.fillStyle = '#a855f7';
+        ctx.fillRect(cx - 16, cy - 42, 32, 42);
+
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      draw();
+    })();
+
+    applyConfigToDOM();
+  </script>
+</body>
+</html>
